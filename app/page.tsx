@@ -6,6 +6,7 @@ import { useTheme } from '@/components/ThemeProvider'
 import TodoForm from '@/components/TodoForm'
 import TodoList from '@/components/TodoList'
 import { useRouter } from "next/navigation";
+import { logoutUser } from './actions/userActions'
 
 interface Todo {
   id: string
@@ -123,11 +124,9 @@ const [user, setUser] = useState({
   }
 };
 
-const logout = async () => {
- const response =  await fetch("/api/logout", {
-    method: "POST",
-  });
-  if(response.status === 204){
+const handleLogout = async () => {
+ const response =  await logoutUser()
+  if(response.success){
     return router.push("/login");
   }
 };
@@ -154,7 +153,7 @@ const logout = async () => {
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <header className="mb-8 flex items-center justify-between">
-  <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+  <h1 className="text-4xl font-bold text-blue-500 mb-8">
     My Todo App
   </h1>
 
@@ -191,7 +190,7 @@ const logout = async () => {
           </div>
 
           <button
-            onClick={logout}
+            onClick={handleLogout}
             className="flex w-full items-center gap-2 px-4 py-3 text-red-400 hover:bg-gray-700"
           >
             <LogOut className="h-4 w-4" />
