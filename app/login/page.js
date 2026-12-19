@@ -1,48 +1,48 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
+import { loginUser } from "../actions/userActions";
+import { loginSchema } from "../../lib/schema/userSchema";
+import z from "zod";
 
 export default function Login() {
     const router = useRouter();
+    const [state, formAction, isPending] = useActionState(loginUser, {})
     const [email, setEmail]= useState("procodrr@gamail.com")
-    const [password, setPassword] = useState("123456");
+    const [password, setPassword] = useState("1234abCD");
 
-  const handleLogin = async(e) => {
-    e.preventDefault();
-     const response = await fetch("/api/login",{
-      method: "POST",
-      body: JSON.stringify({ email, password}),
-     });
-     const data = await response.json();
-     console.log(data)
-     if(response.status === 401){
-      return router.push("/login");
-     }
-     if(!data.error){
-      return router.push("/");
-     } 
-
-    // console.log("Logging in:", {email, password});
-    // router.push("/")
+    const [errors, setErrors] = useState({})
     
-  };
+      useEffect(()=>{
+        if(state.success){
+          router.push("/")
+        }else{
+          setErrors(state.errors);
+        }
+      },[state])
+      
+    
+      const handleFromAction = async ()=>{
+        const {success, data, error} =  loginSchema.safeParse({
+          email,
+          password,
+        }); 
+    
+        if(!success){
+          console.log(z.flattenError(error).fieldErrors);
+          return setErrors(z.flattenError(error).fieldErrors);     
+        }
+        
+    
+          setErrors({});
+          return formAction(data);
+     
+      }
+     
 
-//   const handleSubmit = (e) => {
-//     e.preventDefault();
 
-//     console.log("Logging in:", {email, password});
-
-//     // API Call Example
-//     // fetch("/api/login", {
-//     //   method: "POST",
-//     //   headers: {
-//     //     "Content-Type": "application/json",
-//     //   },
-//     //   body: JSON.stringify(formData),
-//     // });
-//   };
 
   return (
     <div className="min-h-screen bg-[#111827] flex items-center justify-center px-4">
@@ -55,7 +55,7 @@ export default function Login() {
           Login
         </h2>
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form action={handleFromAction} className="space-y-5" noValidate>
           <div>
             <label className="block text-gray-300 text-sm mb-2">
               Email
@@ -70,6 +70,7 @@ export default function Login() {
               className="w-full px-4 py-2 rounded-md bg-transparent border border-gray-600 text-white outline-none focus:border-blue-500"
               required
             />
+            <p className="text-xs text-red-500 -mb-3">{errors?.email}</p>
           </div>
 
           <div>
@@ -86,6 +87,7 @@ export default function Login() {
               className="w-full px-4 py-2 rounded-md bg-transparent border border-gray-600 text-white outline-none focus:border-blue-500"
               required
             />
+            <p className="text-xs text-red-500 -mb-3">{errors?.password}</p>
           </div>
 
           <button
