@@ -4,8 +4,7 @@ import User from "../../../models/userModel";
 import { signCookie } from "../../../lib/auth";
 import Session from "../../../models/sessionModel";
 import bcrypt from 'bcrypt';
- 
- 
+
  export async function POST(request) {
   await connectDB();
   const cookieStore = await cookies();
@@ -26,18 +25,18 @@ import bcrypt from 'bcrypt';
         return Response.json(
             {error: "Invalid Credentials!"},
             {
-                status: 400,
+               status: 400,
             }
         )
       }
 
       const session = await Session.create({userId: user._id})
-       
+
     cookieStore.set("sid", signCookie(session.id),{
     httpOnly: true,
     maxAge: 60 * 60 *24 ,
   });
-      
+
     return Response.json(
       {name: user.name, email: user.email},
        {
@@ -54,6 +53,5 @@ import bcrypt from 'bcrypt';
           status: 500,
         });
     }
-
-    }
+  }
 }
