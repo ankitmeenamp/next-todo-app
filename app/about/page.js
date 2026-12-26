@@ -1,5 +1,5 @@
 export default function () {
-  return <div>About page</div>
+  return <div>About </div>
 }
 
  
